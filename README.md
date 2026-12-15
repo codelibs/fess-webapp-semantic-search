@@ -291,7 +291,6 @@ If upgrading from v15.2.x or earlier:
 
 - **Documentation**: [Fess Documentation](https://fess.codelibs.org/15.0/)
 - **Issues**: [GitHub Issues](https://github.com/codelibs/fess-webapp-semantic-search/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/codelibs/fess-webapp-semantic-search/discussions)
 - **Community**: [Fess Community](https://discuss.codelibs.org/)
 
 ## 🙏 Acknowledgments
