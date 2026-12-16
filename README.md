@@ -38,7 +38,7 @@ docker compose -f compose.yaml -f compose-opensearch2.yaml up -d
 ### Run Setup Script
 
 ```sh
-curl -o setup.sh https://github.com/codelibs/fess-webapp-semantic-search/blob/fess-webapp-semantic-search-14.9.0/tools/setup.sh
+curl -o setup.sh https://raw.githubusercontent.com/codelibs/fess-webapp-semantic-search/fess-webapp-semantic-search-14.9.0/tools/setup.sh
 /bin/bash setup.sh
 ```
 
