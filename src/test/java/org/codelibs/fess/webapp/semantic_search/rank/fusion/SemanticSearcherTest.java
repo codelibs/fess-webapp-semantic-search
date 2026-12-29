@@ -41,11 +41,11 @@ import org.dbflute.optional.OptionalThing;
 import org.codelibs.fess.webapp.semantic_search.UnitWebappTestCase;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
-import org.opensearch.action.search.SearchRequest;
-import org.opensearch.action.search.SearchResponse;
-import org.opensearch.search.SearchHit;
-import org.opensearch.search.SearchHit.NestedIdentity;
-import org.opensearch.search.SearchHits;
+import org.codelibs.fesen.opensearch.action.search.SearchRequest;
+import org.codelibs.fesen.opensearch.action.search.SearchResponse;
+import org.codelibs.fesen.opensearch.search.SearchHit;
+import org.codelibs.fesen.opensearch.search.SearchHit.NestedIdentity;
+import org.codelibs.fesen.opensearch.search.SearchHits;
 
 public class SemanticSearcherTest extends UnitWebappTestCase {
     private static final Logger logger = LogManager.getLogger(SemanticSearcherTest.class);
@@ -326,7 +326,7 @@ public class SemanticSearcherTest extends UnitWebappTestCase {
         }
 
         @Override
-        public String getSimilarDocHash() {
+        public String getCollapseGroup() {
             return null;
         }
 

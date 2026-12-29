@@ -15,10 +15,15 @@
  */
 package org.codelibs.fess.webapp.semantic_search.helper;
 
+import java.nio.charset.StandardCharsets;
+
 import static org.codelibs.fess.webapp.semantic_search.SemanticSearchConstants.*;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.codelibs.core.io.ResourceUtil;
+import org.codelibs.fesen.opensearch.action.admin.indices.create.CreateIndexRequest;
+import org.codelibs.fesen.opensearch.common.xcontent.XContentType;
 import org.codelibs.fess.entity.SearchRequestParams;
 import org.codelibs.fess.entity.SearchRequestParams.SearchRequestType;
 import org.codelibs.fess.helper.SystemHelper;
@@ -32,7 +37,7 @@ import org.dbflute.optional.OptionalThing;
 import org.codelibs.fess.webapp.semantic_search.UnitWebappTestCase;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
-import org.opensearch.index.query.QueryBuilder;
+import org.codelibs.fesen.opensearch.index.query.QueryBuilder;
 
 public class SemanticSearchHelperTest extends UnitWebappTestCase {
     private static final Logger logger = LogManager.getLogger(SemanticSearchHelperTest.class);
@@ -63,6 +68,21 @@ public class SemanticSearchHelperTest extends UnitWebappTestCase {
         clearSemanticSearchProperties();
         ComponentUtil.setFessConfig(null);
         super.tearDown(testInfo);
+    }
+
+    /**
+     * The rewritten index settings of Fess must stay valid, without duplicated keys
+     */
+    @Test
+    public void test_rewriteDocumentSetting_keepsFessSettingsValid() throws Exception {
+        System.setProperty(PIPELINE, "neural_pipeline");
+        for (final String path : new String[] { "fess_indices/fess.json", "fess_indices/_vanilla/fess.json" }) {
+            final String setting = semanticSearchHelper
+                    .rewriteDocumentSetting(new String(ResourceUtil.getResourceAsStream(path).readAllBytes(), StandardCharsets.UTF_8));
+
+            assertTrue(setting.contains("\"default_pipeline\": \"neural_pipeline\""));
+            new CreateIndexRequest("fess").source(setting, XContentType.JSON);
+        }
     }
 
     /**
@@ -431,7 +451,7 @@ public class SemanticSearchHelperTest extends UnitWebappTestCase {
         }
 
         @Override
-        public String getSimilarDocHash() {
+        public String getCollapseGroup() {
             return null;
         }
 

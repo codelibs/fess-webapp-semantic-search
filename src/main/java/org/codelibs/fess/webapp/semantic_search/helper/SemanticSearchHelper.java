@@ -46,13 +46,13 @@ import org.codelibs.fess.query.parser.QueryParser;
 import org.codelibs.fess.util.ComponentUtil;
 import org.codelibs.fess.webapp.semantic_search.SemanticSearchConstants;
 import org.codelibs.fess.webapp.semantic_search.index.query.NeuralQueryBuilder;
-import org.codelibs.opensearch.runner.net.OpenSearchCurl;
+import org.codelibs.fess.util.SearchEngineCurl;
 import org.dbflute.optional.OptionalThing;
 import org.lastaflute.web.util.LaRequestUtil;
-import org.opensearch.index.query.InnerHitBuilder;
-import org.opensearch.index.query.QueryBuilder;
-import org.opensearch.index.query.QueryBuilders;
-import org.opensearch.search.fetch.subphase.FetchSourceContext;
+import org.codelibs.fesen.opensearch.index.query.InnerHitBuilder;
+import org.codelibs.fesen.opensearch.index.query.QueryBuilder;
+import org.codelibs.fesen.opensearch.index.query.QueryBuilders;
+import org.codelibs.fesen.opensearch.search.fetch.subphase.FetchSourceContext;
 
 import com.google.common.base.CharMatcher;
 
@@ -92,16 +92,7 @@ public class SemanticSearchHelper {
     public void init() {
         final SearchEngineClient client = ComponentUtil.getSearchEngineClient();
         client.usePipeline();
-        client.addDocumentSettingRewriteRule(s -> {
-            final String pipeline = System.getProperty(PIPELINE); // ex. neural_pipeline
-            if (logger.isDebugEnabled()) {
-                logger.debug("pipeline: {}", pipeline);
-            }
-            if (StringUtil.isNotBlank(pipeline)) {
-                s = s.replace("\"index\":", "\"default_pipeline\": \"" + pipeline + "\",\"index\":");
-            }
-            return s.replace("\"codec\":", "\"knn\": true,\"codec\":");
-        });
+        client.addDocumentSettingRewriteRule(this::rewriteDocumentSetting);
         client.addDocumentMappingRewriteRule(s -> {
             final String dimension = System.getProperty(CONTENT_DIMENSION); // ex. 384
             final String field = System.getProperty(CONTENT_FIELD); // ex. knn
@@ -170,6 +161,21 @@ public class SemanticSearchHelper {
 
         load();
         ComponentUtil.getSystemHelper().addUpdateConfigListener("SemanticSearch", this::load);
+    }
+
+    /**
+     * Sets the neural search pipeline as the default pipeline of the document index, if one is configured.
+     *
+     * @param s the index settings
+     * @return the rewritten index settings
+     */
+    protected String rewriteDocumentSetting(final String s) {
+        final String pipeline = System.getProperty(PIPELINE); // ex. neural_pipeline
+        if (logger.isDebugEnabled()) {
+            logger.debug("pipeline: {}", pipeline);
+        }
+        // index.knn is already set by the index settings of Fess
+        return StringUtil.isBlank(pipeline) ? s : s.replace("\"index\":", "\"default_pipeline\": \"" + pipeline + "\",\"index\":");
     }
 
     /**
@@ -254,7 +260,7 @@ public class SemanticSearchHelper {
     protected Map<String, Object> getModel(final String modelId) {
         try (CurlResponse response = ComponentUtil.getCurlHelper().get("/_plugins/_ml/models/" + modelId).execute()) {
             if (response.getHttpStatusCode() == 200) {
-                return response.getContent(OpenSearchCurl.jsonParser());
+                return response.getContent(SearchEngineCurl.jsonParser());
             }
             if (logger.isDebugEnabled()) {
                 logger.debug("model:{} does not exists: {}", modelId, response.getContentAsString());
@@ -274,7 +280,7 @@ public class SemanticSearchHelper {
     protected boolean loadModel(final String modelId) {
         try (CurlResponse response = ComponentUtil.getCurlHelper().post("/_plugins/_ml/models/" + modelId + "/_load").execute()) {
             if (response.getHttpStatusCode() == 200) {
-                final Map<String, Object> contentMap = response.getContent(OpenSearchCurl.jsonParser());
+                final Map<String, Object> contentMap = response.getContent(SearchEngineCurl.jsonParser());
                 if (logger.isDebugEnabled()) {
                     logger.debug("loading model:{}: {}", modelId, contentMap);
                 }
@@ -310,7 +316,7 @@ public class SemanticSearchHelper {
     protected Map<String, Object> getTask(final String taskId) {
         try (CurlResponse response = ComponentUtil.getCurlHelper().get("/_plugins/_ml/tasks/" + taskId).execute()) {
             if (response.getHttpStatusCode() == 200) {
-                return response.getContent(OpenSearchCurl.jsonParser());
+                return response.getContent(SearchEngineCurl.jsonParser());
             }
             if (logger.isDebugEnabled()) {
                 logger.debug("Failed to load task: {} => {}", taskId, response.getContentAsString());

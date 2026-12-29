@@ -15,18 +15,14 @@
  */
 package org.codelibs.fess.webapp.semantic_search.index.query;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.opensearch.core.common.io.stream.InputStreamStreamInput;
-import org.opensearch.core.common.io.stream.OutputStreamStreamOutput;
-import org.opensearch.core.xcontent.XContentBuilder;
-import org.opensearch.common.xcontent.XContentFactory;
-import org.opensearch.index.query.BoolQueryBuilder;
-import org.opensearch.index.query.QueryBuilders;
+import org.codelibs.fesen.opensearch.core.xcontent.XContentBuilder;
+import org.codelibs.fesen.opensearch.common.xcontent.XContentFactory;
+import org.codelibs.fesen.opensearch.index.query.BoolQueryBuilder;
+import org.codelibs.fesen.opensearch.index.query.QueryBuilders;
 
 import junit.framework.TestCase;
 
@@ -215,20 +211,6 @@ public class NeuralQueryBuilderTest extends TestCase {
                 .build();
 
         assertEquals(query.hashCode(), query2.hashCode());
-    }
-
-    /**
-     * Test doToQuery throws UnsupportedOperationException
-     */
-    public void test_doToQueryUnsupported() throws Exception {
-        NeuralQueryBuilder queryBuilder = new NeuralQueryBuilder.Builder().field("test_vector").query("test").modelId("test_model").build();
-
-        try {
-            queryBuilder.doToQuery(null);
-            fail("Expected UnsupportedOperationException");
-        } catch (UnsupportedOperationException e) {
-            assertEquals("doToQuery is not supported.", e.getMessage());
-        }
     }
 
     /**

@@ -44,10 +44,10 @@ import org.codelibs.fess.util.DocumentUtil;
 import org.codelibs.fess.webapp.semantic_search.SemanticSearchConstants;
 import org.codelibs.fess.webapp.semantic_search.helper.SemanticSearchHelper;
 import org.dbflute.optional.OptionalThing;
-import org.opensearch.action.search.SearchRequestBuilder;
-import org.opensearch.search.SearchHit;
-import org.opensearch.search.SearchHit.NestedIdentity;
-import org.opensearch.search.SearchHits;
+import org.codelibs.fesen.opensearch.action.search.SearchRequestBuilder;
+import org.codelibs.fesen.opensearch.search.SearchHit;
+import org.codelibs.fesen.opensearch.search.SearchHit.NestedIdentity;
+import org.codelibs.fesen.opensearch.search.SearchHits;
 
 import jakarta.annotation.PostConstruct;
 
@@ -136,7 +136,7 @@ public class SemanticSearcher extends DefaultSearcher {
                     .facetInfo(params.getFacetInfo())
                     .geoInfo(params.getGeoInfo())
                     .highlightInfo(params.getHighlightInfo())
-                    .similarDocHash(params.getSimilarDocHash())
+                    .collapseGroup(params.getCollapseGroup())
                     .responseFields(responseFields)
                     .searchRequestType(params.getType())
                     .trackTotalHits(params.getTrackTotalHits())
@@ -308,8 +308,8 @@ public class SemanticSearcher extends DefaultSearcher {
         }
 
         @Override
-        public String getSimilarDocHash() {
-            return parent.getSimilarDocHash();
+        public String getCollapseGroup() {
+            return parent.getCollapseGroup();
         }
 
         @Override

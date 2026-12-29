@@ -32,7 +32,7 @@ import org.dbflute.optional.OptionalThing;
 import org.codelibs.fess.webapp.semantic_search.UnitWebappTestCase;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
-import org.opensearch.index.query.QueryBuilder;
+import org.codelibs.fesen.opensearch.index.query.QueryBuilder;
 
 public class SemanticTermQueryCommandTest extends UnitWebappTestCase {
     private static final Logger logger = LogManager.getLogger(SemanticTermQueryCommandTest.class);
@@ -83,7 +83,7 @@ public class SemanticTermQueryCommandTest extends UnitWebappTestCase {
     @Test
     public void test_execute() throws Exception {
         assertQueryBuilder(
-                "{\"bool\":{\"should\":[{\"match_phrase\":{\"title\":{\"query\":\"fess\",\"slop\":0,\"zero_terms_query\":\"NONE\",\"boost\":0.5}}},{\"match_phrase\":{\"content\":{\"query\":\"fess\",\"slop\":0,\"zero_terms_query\":\"NONE\",\"boost\":0.05}}},{\"fuzzy\":{\"title\":{\"value\":\"fess\",\"fuzziness\":\"AUTO\",\"prefix_length\":0,\"max_expansions\":10,\"transpositions\":true,\"boost\":0.01}}},{\"fuzzy\":{\"content\":{\"value\":\"fess\",\"fuzziness\":\"AUTO\",\"prefix_length\":0,\"max_expansions\":10,\"transpositions\":true,\"boost\":0.005}}}],\"adjust_pure_negative\":true,\"boost\":1.0}}",
+                "{\"bool\":{\"should\":[{\"match_phrase\":{\"title\":{\"query\":\"fess\",\"slop\":0,\"zero_terms_query\":\"NONE\",\"boost\":0.5}}},{\"match_phrase\":{\"content\":{\"query\":\"fess\",\"slop\":0,\"zero_terms_query\":\"NONE\",\"boost\":0.05}}},{\"match\":{\"title\":{\"query\":\"fess\",\"operator\":\"AND\",\"fuzziness\":\"AUTO\",\"prefix_length\":0,\"max_expansions\":10,\"fuzzy_transpositions\":true,\"lenient\":false,\"zero_terms_query\":\"NONE\",\"auto_generate_synonyms_phrase_query\":true,\"boost\":0.01}}},{\"match\":{\"content\":{\"query\":\"fess\",\"operator\":\"AND\",\"fuzziness\":\"AUTO\",\"prefix_length\":0,\"max_expansions\":10,\"fuzzy_transpositions\":true,\"lenient\":false,\"zero_terms_query\":\"NONE\",\"auto_generate_synonyms_phrase_query\":true,\"boost\":0.005}}}],\"adjust_pure_negative\":true,\"boost\":1.0}}",
                 "fess");
 
         System.setProperty(CONTENT_MODEL_ID, "modelx");

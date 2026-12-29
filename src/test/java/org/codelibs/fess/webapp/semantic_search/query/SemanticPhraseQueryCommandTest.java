@@ -32,7 +32,7 @@ import org.dbflute.optional.OptionalThing;
 import org.codelibs.fess.webapp.semantic_search.UnitWebappTestCase;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
-import org.opensearch.index.query.QueryBuilder;
+import org.codelibs.fesen.opensearch.index.query.QueryBuilder;
 
 public class SemanticPhraseQueryCommandTest extends UnitWebappTestCase {
     private static final Logger logger = LogManager.getLogger(SemanticPhraseQueryCommandTest.class);
