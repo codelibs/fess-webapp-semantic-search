@@ -18,6 +18,7 @@ package org.codelibs.fess.webapp.semantic_search.rank.fusion;
 import static org.codelibs.fess.webapp.semantic_search.SemanticSearchConstants.*;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -42,6 +43,8 @@ import org.codelibs.fess.webapp.semantic_search.UnitWebappTestCase;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
 import org.codelibs.fesen.opensearch.action.search.SearchRequest;
+import org.codelibs.fesen.opensearch.index.query.QueryBuilder;
+import org.codelibs.fesen.opensearch.index.query.QueryBuilders;
 import org.codelibs.fesen.opensearch.action.search.SearchResponse;
 import org.codelibs.fesen.opensearch.search.SearchHit;
 import org.codelibs.fesen.opensearch.search.SearchHit.NestedIdentity;
@@ -141,47 +144,31 @@ public class SemanticSearcherTest extends UnitWebappTestCase {
     }
 
     /**
-     * Test createSearchCondition with chunk field configuration
+     * The semantic search request must keep what restricts the original request
      */
     @Test
-    public void test_createSearchCondition_withChunkField() throws Exception {
+    public void test_requestParamsKeepRestrictionsOfTheCaller() throws Exception {
+        final List<QueryBuilder> filterQueries = List.of(QueryBuilders.termQuery("label", "a"));
+        final MockSearchRequestParams params = new MockSearchRequestParams() {
+            @Override
+            public List<QueryBuilder> getFilterQueries() {
+                return filterQueries;
+            }
+
+            @Override
+            public boolean hasConditionQuery() {
+                return true;
+            }
+        };
+        params.setResponseFields(new String[] { "title" });
+        final SearchRequestParams wrapper = new SemanticSearcher.SearchRequestParamsWrapper(params, null);
+
+        assertEquals(filterQueries, wrapper.getFilterQueries());
+        assertEquals("true", wrapper.getTrackTotalHits());
+        assertTrue(wrapper.hasConditionQuery());
+        assertEquals(List.of("title"), List.of(wrapper.getResponseFields()));
         System.setProperty(CONTENT_CHUNK_FIELD, "content_chunks");
-
-        String query = "semantic search test";
-        MockSearchRequestParams params = new MockSearchRequestParams();
-        params.setResponseFields(new String[] { "title", "content", "url" });
-
-        OptionalThing<FessUserBean> userBean = OptionalThing.empty();
-
-        // This tests the method exists and doesn't throw exception
-        // The actual search condition would require a more complex setup
-        try {
-            semanticSearcher.createSearchCondition(query, params, userBean);
-            // If we reach here, method executed without exception
-            assertTrue(true);
-        } catch (Exception e) {
-            // Some exceptions may be expected due to missing infrastructure
-            logger.debug("Expected exception in test environment: {}", e.getMessage());
-        }
-    }
-
-    /**
-     * Test createSearchCondition without chunk field configuration
-     */
-    @Test
-    public void test_createSearchCondition_noChunkField() throws Exception {
-        // Don't set CONTENT_CHUNK_FIELD
-
-        String query = "regular search test";
-        MockSearchRequestParams params = new MockSearchRequestParams();
-        OptionalThing<FessUserBean> userBean = OptionalThing.empty();
-
-        try {
-            semanticSearcher.createSearchCondition(query, params, userBean);
-            assertTrue(true);
-        } catch (Exception e) {
-            logger.debug("Expected exception in test environment: {}", e.getMessage());
-        }
+        assertEquals(List.of("title", "content_chunks"), List.of(wrapper.getResponseFields()));
     }
 
     /**

@@ -35,8 +35,6 @@ import org.codelibs.fess.entity.HighlightInfo;
 import org.codelibs.fess.entity.SearchRequestParams;
 import org.codelibs.fess.mylasta.action.FessUserBean;
 import org.codelibs.fess.mylasta.direction.FessConfig;
-import org.codelibs.fess.opensearch.client.SearchEngineClient.SearchCondition;
-import org.codelibs.fess.opensearch.client.SearchEngineClient.SearchConditionBuilder;
 import org.codelibs.fess.rank.fusion.DefaultSearcher;
 import org.codelibs.fess.rank.fusion.SearchResult;
 import org.codelibs.fess.util.ComponentUtil;
@@ -44,7 +42,7 @@ import org.codelibs.fess.util.DocumentUtil;
 import org.codelibs.fess.webapp.semantic_search.SemanticSearchConstants;
 import org.codelibs.fess.webapp.semantic_search.helper.SemanticSearchHelper;
 import org.dbflute.optional.OptionalThing;
-import org.codelibs.fesen.opensearch.action.search.SearchRequestBuilder;
+import org.codelibs.fesen.opensearch.index.query.QueryBuilder;
 import org.codelibs.fesen.opensearch.search.SearchHit;
 import org.codelibs.fesen.opensearch.search.SearchHit.NestedIdentity;
 import org.codelibs.fesen.opensearch.search.SearchHits;
@@ -113,36 +111,6 @@ public class SemanticSearcher extends DefaultSearcher {
         } finally {
             semanticSearchHelper.closeContext();
         }
-    }
-
-    @Override
-    protected SearchCondition<SearchRequestBuilder> createSearchCondition(final String query, final SearchRequestParams params,
-            final OptionalThing<FessUserBean> userBean) {
-        final String chunkField = System.getProperty(CONTENT_CHUNK_FIELD); // ex. content_chunk
-        if (StringUtil.isBlank(chunkField)) {
-            return super.createSearchCondition(query, params, userBean);
-        }
-        final String[] responseFields =
-                Stream.concat(Arrays.stream(params.getResponseFields()), Stream.of(chunkField)).toArray(String[]::new);
-        if (logger.isDebugEnabled()) {
-            logger.debug("responseFields={}", Arrays.toString(responseFields));
-        }
-        return searchRequestBuilder -> {
-            ComponentUtil.getQueryHelper().processSearchPreference(searchRequestBuilder, userBean, query);
-            return SearchConditionBuilder.builder(searchRequestBuilder)
-                    .query(query)
-                    .offset(params.getStartPosition())
-                    .size(params.getPageSize())
-                    .facetInfo(params.getFacetInfo())
-                    .geoInfo(params.getGeoInfo())
-                    .highlightInfo(params.getHighlightInfo())
-                    .collapseGroup(params.getCollapseGroup())
-                    .responseFields(responseFields)
-                    .searchRequestType(params.getType())
-                    .trackTotalHits(params.getTrackTotalHits())
-                    .minScore(params.getMinScore())
-                    .build();
-        };
     }
 
     @Override
@@ -310,6 +278,30 @@ public class SemanticSearcher extends DefaultSearcher {
         @Override
         public String getCollapseGroup() {
             return parent.getCollapseGroup();
+        }
+
+        @Override
+        public String[] getResponseFields() {
+            final String chunkField = System.getProperty(CONTENT_CHUNK_FIELD); // ex. content_chunk
+            if (StringUtil.isBlank(chunkField)) {
+                return parent.getResponseFields();
+            }
+            return Stream.concat(Arrays.stream(parent.getResponseFields()), Stream.of(chunkField)).toArray(String[]::new);
+        }
+
+        @Override
+        public List<QueryBuilder> getFilterQueries() {
+            return parent.getFilterQueries();
+        }
+
+        @Override
+        public String getTrackTotalHits() {
+            return parent.getTrackTotalHits();
+        }
+
+        @Override
+        public boolean hasConditionQuery() {
+            return parent.hasConditionQuery();
         }
 
         @Override
